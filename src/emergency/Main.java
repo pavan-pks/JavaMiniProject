@@ -1,6 +1,5 @@
 package emergency;
 
-import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
@@ -8,77 +7,56 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         DispatchCenter center = new DispatchCenter();
 
-        System.out.println("=========================================");
-        System.out.println("     CITY AMBULANCE DISPATCH SYSTEM      ");
-        System.out.println("=========================================");
+        System.out.println("===== CITY AMBULANCE DISPATCH SYSTEM =====");
 
         while (true) {
-            System.out.println("\n1. Enter Call(s)");
-            System.out.println("2. Run Demo");
-            System.out.println("3. Exit");
-            System.out.print("Choice: ");
-
+            System.out.print("\n1. Enter Call(s)  2. Run Demo  3. Exit\nChoice: ");
             String choice = sc.nextLine().trim();
 
             if (choice.equals("1")) {
-                System.out.print("How many calls to enter? ");
+                System.out.print("How many calls? ");
                 int count = 1;
-                try { count = Integer.parseInt(sc.nextLine().trim()); } catch (Exception e) {}
+                try { count = Integer.parseInt(sc.nextLine().trim()); } catch (NumberFormatException ignored) {}
 
-                ArrayList<EmergencyCall> calls = new ArrayList<>();
-                for (int i = 1; i <= count; i++) {
-                    System.out.println("\n--- Call " + i + " of " + count + " ---");
-                    System.out.print("Location: ");
+                EmergencyCall[] calls = new EmergencyCall[count];
+                for (int i = 0; i < count; i++) {
+                    System.out.print("Call " + (i + 1) + " Location: ");
                     String loc = sc.nextLine().trim();
-                    if (loc.isEmpty()) loc = "Street " + i;
+                    if (loc.isEmpty()) loc = "Street " + (i + 1);
 
-                    System.out.print("Severity (Type 'Critical' or press Enter for 'Low'): ");
+                    System.out.print("Call " + (i + 1) + " Severity (Critical / Enter for Low): ");
                     String sev = sc.nextLine().trim();
 
-                    // Constructor overloading:
-                    calls.add(sev.isEmpty() ? new EmergencyCall(loc) : new EmergencyCall(loc, sev));
+                    calls[i] = sev.isEmpty() ? new EmergencyCall(loc) : new EmergencyCall(loc, sev);
                 }
 
-                System.out.println("\n============ PROCESSING CALLS ============");
-                for (EmergencyCall c : calls) {
-                    center.receiveCall(c);
-                }
+                for (int i = 0; i < count; i++) center.receiveCall(calls[i]);
                 center.waitForIdle();
-                System.out.println("\n============ ALL CALLS COMPLETED ============");
+                System.out.println("\n--- All Calls Completed ---");
 
             } else if (choice.equals("2")) {
                 runDemo();
-
             } else if (choice.equals("3")) {
                 System.out.println("Goodbye!");
                 break;
             } else {
-                System.out.println("Please enter 1, 2, or 3.");
+                System.out.println("Enter 1, 2, or 3.");
             }
         }
         sc.close();
     }
 
     static void runDemo() {
-        System.out.println("\n================ DEMO START ================");
+        System.out.println("\n--- DEMO START ---");
         EmergencyCall.count = 1;
         DispatchCenter demo = new DispatchCenter();
 
-        System.out.println("1. Low call arrives:");
         demo.receiveCall(new EmergencyCall("Market Road", "Low"));
-
-        System.out.println("\n2. Low call arrives (Basic busy, ICU free):");
         demo.receiveCall(new EmergencyCall("Park Lane", "Low"));
-
-        System.out.println("\n3. Critical call arrives (ICU free):");
         demo.receiveCall(new EmergencyCall("Metro Station", "Critical"));
-
-        System.out.println("\n4. Critical call arrives (all busy):");
         demo.receiveCall(new EmergencyCall("Highway Cross", "Critical"));
 
-        System.out.println("\n--- Processing in Background (Critical Served First) ---");
         demo.waitForIdle();
-
-        System.out.println("\n================= DEMO END =================");
+        System.out.println("\n--- DEMO END ---");
     }
 }

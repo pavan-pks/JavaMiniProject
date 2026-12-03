@@ -1,8 +1,8 @@
 package emergency;
 
 public class ICUAmbulance extends Ambulance {
-    public ICUAmbulance(DispatchCenter center, EmergencyCall call) {
-        super("ICU Ambulance", center, call);
+    public ICUAmbulance() {
+        super("ICU Ambulance");
     }
 
     @Override
